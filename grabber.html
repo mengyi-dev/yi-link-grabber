@@ -1,0 +1,289 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yi Link Grabber - Results</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        /* --- Base & Fullscreen Layout --- */
+        html, body {
+            height: 100%;
+            width: 100%;
+            margin: 0;
+            font-family: 'Inter', sans-serif;
+            background-color: #111827; /* gray-900 */
+            color: #d1d5db; /* gray-300 */
+            overflow: hidden;
+        }
+        #app-container {
+            display: flex;
+            flex-direction: column;
+            height: 100%;
+            width: 100%;
+        }
+
+        /* --- Header & Controls --- */
+        header {
+            padding: 1rem 1.5rem;
+            background-color: #1f2937; /* gray-800 */
+            border-bottom: 1px solid #374151; /* border-gray-700 */
+            z-index: 10;
+        }
+        .header-top {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem;
+        }
+        h1 {
+            font-size: 1.25rem; /* text-xl */
+            font-weight: 700;
+            background-image: linear-gradient(to right, #60a5fa, #2dd4bf);
+            -webkit-background-clip: text;
+            background-clip: text;
+            color: transparent;
+            margin: 0;
+        }
+        .source-info {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #9ca3af;
+        }
+        .source-info a {
+            color: #d1d5db;
+            text-decoration: none;
+        }
+        .source-info a:hover { text-decoration: underline; }
+
+        .controls-bar {
+            display: flex;
+            gap: 1rem;
+            align-items: center;
+            margin-top: 1rem;
+        }
+        .search-wrapper {
+            position: relative;
+            flex-grow: 1;
+        }
+        .search-input {
+            width: 100%;
+            background-color: #374151;
+            border: 1px solid #4b5563;
+            border-radius: 0.375rem;
+            padding: 0.5rem 1rem 0.5rem 2.5rem;
+            color: #ffffff;
+            font-size: 0.875rem;
+            box-sizing: border-box;
+        }
+        .search-input:focus {
+            outline: none;
+            box-shadow: 0 0 0 2px #3b82f6;
+        }
+        .search-icon {
+            position: absolute;
+            top: 0; bottom: 0; left: 0.75rem;
+            display: flex;
+            align-items: center;
+            pointer-events: none;
+        }
+        .filter-options {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 0.875rem;
+        }
+        .filter-label {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        .filter-checkbox {
+            width: 1rem; height: 1rem;
+            background-color: #374151;
+            border-radius: 0.25rem;
+            color: #3b82f6;
+        }
+
+        /* --- Main Content & Table --- */
+        #main-content {
+            flex-grow: 1;
+            overflow-y: auto;
+        }
+        #main-content::-webkit-scrollbar { width: 10px; }
+        #main-content::-webkit-scrollbar-track { background: #1f2937; }
+        #main-content::-webkit-scrollbar-thumb { background: #4b5563; border-radius: 4px; }
+        #main-content::-webkit-scrollbar-thumb:hover { background: #6b7280; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.875rem;
+        }
+        thead {
+            position: sticky;
+            top: 0;
+            z-index: 5;
+        }
+        th, td {
+            padding: 0.75rem 1.5rem;
+            text-align: left;
+            border-bottom: 1px solid #374151;
+            white-space: nowrap;
+        }
+        th {
+            background-color: #1f2937;
+            font-weight: 600;
+            color: #9ca3af;
+        }
+        tr:hover td {
+            background-color: #374151;
+        }
+        td a {
+            color: #90cdf4; /* light blue */
+            text-decoration: none;
+            display: block;
+            max-width: 50vw; /* Prevent very long links from breaking layout */
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+        td a:hover {
+            text-decoration: underline;
+        }
+        .copy-icon-cell {
+            text-align: center;
+        }
+        .copy-icon {
+            opacity: 0.2;
+            transition: opacity 0.2s;
+            padding: 0.25rem;
+            border-radius: 0.375rem;
+            border: none;
+            background: none;
+            cursor: pointer;
+        }
+        tr:hover .copy-icon {
+            opacity: 1;
+        }
+        
+        /* --- Footer --- */
+        footer {
+            padding: 1rem 1.5rem;
+            background-color: #1f2937;
+            border-top: 1px solid #374151;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 1rem; /* Added gap for button spacing */
+        }
+        #link-count {
+            font-size: 0.875rem;
+            font-weight: 500;
+            color: #9ca3af;
+            flex-grow: 1; /* Allow link count to take available space */
+        }
+        .action-button {
+            background-color: #2563eb;
+            color: white;
+            font-weight: 700;
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 0.375rem;
+            transition: background-color 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            cursor: pointer;
+        }
+        .action-button.secondary { /* Style for the new button */
+            background-color: #374151; /* gray-700 */
+        }
+        .action-button:hover { background-color: #1d4ed8; }
+        .action-button.secondary:hover { background-color: #4b5563; }
+        .action-button:disabled { background-color: #4b5563; cursor: not-allowed; opacity: 0.5; }
+
+        /* --- Loading & Messages --- */
+        .message-overlay {
+            position: absolute;
+            top: 0; left: 0; right: 0; bottom: 0;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            background-color: rgba(17, 24, 39, 0.8);
+        }
+        .spinner {
+            animation: spin 1s linear infinite;
+            height: 2.5rem;
+            width: 2.5rem;
+            margin-bottom: 1rem;
+        }
+        @keyframes spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+        .loading-text { font-size: 1.25rem; font-weight: 600; color: #d1d5db; }
+        .loading-subtext { color: #9ca3af; margin-top: 0.25rem; }
+
+    </style>
+</head>
+<body>
+
+    <div id="app-container">
+        <header>
+            <div class="header-top">
+                <h1>Yi Link Grabber</h1>
+                <div class="source-info">Source: <a id="source-url" target="_blank">Loading...</a></div>
+            </div>
+            <div class="controls-bar">
+                <div class="search-wrapper">
+                    <input id="search-input" type="text" placeholder="Filter links by keyword..." class="search-input">
+                    <div class="search-icon">
+                        <svg style="width:1.25rem; height:1.25rem; color:#9ca3af;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"></circle><line x1="21" y1="21" x2="16.65" y2="16.65"></line></svg>
+                    </div>
+                </div>
+                <div class="filter-options">
+                    <label class="filter-label"><input type="checkbox" id="unique-toggle" class="filter-checkbox"><span>Unique</span></label>
+                    <label class="filter-label"><input type="checkbox" id="external-toggle" class="filter-checkbox"><span>External</span></label>
+                    <label class="filter-label"><input type="checkbox" id="group-toggle" class="filter-checkbox"><span>Group</span></label>
+                </div>
+            </div>
+        </header>
+
+        <div id="main-content">
+            <table>
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Link URL</th>
+                        <th style="width: 50px;">Copy</th>
+                    </tr>
+                </thead>
+                <tbody id="links-container">
+                    </tbody>
+            </table>
+            <div id="loading" class="message-overlay">
+                <svg class="spinner" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24"><circle style="opacity: 0.25;" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle><path style="opacity: 0.75;" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg>
+                <p class="loading-text">Grabbing links...</p>
+                <p class="loading-subtext">Please wait a moment.</p>
+            </div>
+        </div>
+
+        <footer>
+            <div id="link-count">...</div>
+            <button id="download-btn" class="action-button secondary">
+                <svg style="width:1.25rem; height:1.25rem;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="7 10 12 15 17 10"></polyline><line x1="12" y1="15" x2="12" y2="3"></line></svg>
+                <span>Download</span>
+            </button>
+            <button id="copy-all-btn" class="action-button">
+                <svg style="width:1.25rem; height:1.25rem;" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="13" height="13" rx="2" ry="2"></rect><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"></path></svg>
+                <span>Copy All</span>
+            </button>
+        </footer>
+    </div>
+
+    <script src="grabber.js"></script>
+</body>
+</html>
